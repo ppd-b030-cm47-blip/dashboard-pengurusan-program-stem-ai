@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laporan Program STEM AI</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      :root {
+        color: #24110f;
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        background: #5c0d0d;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background:
+          linear-gradient(135deg, rgba(97, 11, 14, 0.96), rgba(152, 25, 22, 0.88) 38%, rgba(247, 184, 36, 0.86)),
+          radial-gradient(circle at 82% 12%, rgba(255, 231, 128, 0.36), transparent 34%);
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+        background-size: 44px 44px;
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+        width: min(980px, calc(100% - 28px));
+        margin: 0 auto;
+        padding: 30px 0;
+      }
+
+      .panel {
+        border: 1px solid rgba(255, 255, 255, 0.34);
+        border-radius: 8px;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.42));
+        box-shadow: 0 24px 60px rgba(51, 7, 7, 0.28);
+        backdrop-filter: blur(22px);
+      }
+
+      header {
+        padding: 30px;
+        color: #fff7dc;
+        background: linear-gradient(135deg, rgba(126, 20, 20, 0.94), rgba(184, 38, 31, 0.72));
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: #ffd45a;
+        font-size: 0.76rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 12px;
+        font-size: clamp(2rem, 5vw, 4rem);
+        line-height: 0.98;
+      }
+
+      header p {
+        max-width: 760px;
+        margin-bottom: 0;
+        line-height: 1.65;
+      }
+
+      form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        padding: 24px;
+      }
+
+      label {
+        display: grid;
+        gap: 7px;
+        color: #4f231c;
+        font-size: 0.92rem;
+        font-weight: 850;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid rgba(126, 20, 20, 0.24);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.78);
+        color: #24110f;
+        outline: none;
+      }
+
+      input {
+        min-height: 48px;
+        padding: 0 13px;
+      }
+
+      input[type="file"] {
+        min-height: auto;
+        padding: 11px 13px;
+        cursor: pointer;
+      }
+
+      textarea {
+        min-height: 110px;
+        padding: 12px 13px;
+        resize: vertical;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: #d89b18;
+        box-shadow: 0 0 0 4px rgba(255, 212, 90, 0.22);
+      }
+
+      .full {
+        grid-column: 1 / -1;
+      }
+
+      .photo-section {
+        display: grid;
+        gap: 12px;
+      }
+
+      .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .photo-slot {
+        display: grid;
+        gap: 10px;
+        padding: 14px;
+        border: 1px solid rgba(126, 20, 20, 0.18);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.48);
+      }
+
+      .photo-preview {
+        display: grid;
+        place-items: center;
+        min-height: 180px;
+        overflow: hidden;
+        border: 1px dashed rgba(126, 20, 20, 0.32);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.58);
+        color: rgba(79, 35, 28, 0.68);
+        font-weight: 800;
+        text-align: center;
+      }
+
+      .photo-preview img {
+        width: 100%;
+        height: 100%;
+        max-height: 240px;
+        object-fit: cover;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        grid-column: 1 / -1;
+        margin-top: 4px;
+      }
+
+      button {
+        min-height: 46px;
+        padding: 11px 16px;
+        border: 1px solid rgba(126, 20, 20, 0.18);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.62);
+        color: #481913;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 850;
+      }
+
+      .primary {
+        border-color: rgba(255, 212, 87, 0.9);
+        background: linear-gradient(135deg, #ffd45a, #f6a400);
+        color: #3b130d;
+      }
+
+      .back-home {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        width: fit-content;
+        margin-top: 18px;
+        padding: 10px 15px;
+        border: 1px solid rgba(255, 212, 87, 0.9);
+        border-radius: 8px;
+        background: linear-gradient(135deg, #ffd45a, #f6a400);
+        color: #3b130d;
+        box-shadow: 0 12px 24px rgba(65, 5, 5, 0.2);
+        font-weight: 900;
+        text-decoration: none;
+      }
+
+      .summary {
+        display: none;
+        grid-column: 1 / -1;
+        padding: 16px;
+        border: 1px solid rgba(122, 18, 18, 0.14);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.52);
+        white-space: pre-wrap;
+        line-height: 1.6;
+      }
+
+      .note {
+        margin: 0;
+        color: #5c241b;
+        font-size: 0.9rem;
+        line-height: 1.6;
+      }
+
+      .sheet-status {
+        display: none;
+        grid-column: 1 / -1;
+        padding: 13px 15px;
+        border: 1px solid rgba(126, 20, 20, 0.18);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.54);
+        color: #4f231c;
+        font-weight: 850;
+        line-height: 1.45;
+      }
+
+      .sheet-status.success {
+        border-color: rgba(23, 128, 72, 0.28);
+        background: rgba(223, 255, 235, 0.72);
+        color: #145c36;
+      }
+
+      .sheet-status.warning {
+        border-color: rgba(216, 155, 24, 0.34);
+        background: rgba(255, 244, 196, 0.76);
+        color: #6f3b05;
+      }
+
+      .sheet-status.error {
+        border-color: rgba(184, 38, 31, 0.28);
+        background: rgba(255, 225, 220, 0.74);
+        color: #7e1414;
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+
+        body::before,
+        .actions,
+        .back-home,
+        .note {
+          display: none;
+        }
+
+        main {
+          width: 100%;
+          padding: 0;
+        }
+
+        .panel {
+          box-shadow: none;
+          border: 0;
+        }
+      }
+
+      @media (max-width: 720px) {
+        main {
+          width: min(100% - 18px, 980px);
+          padding: 12px 0;
+        }
+
+        header,
+        form {
+          padding: 20px;
+        }
+
+        form {
+          grid-template-columns: 1fr;
+        }
+
+        .photo-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="panel">
+        <header>
+          <p class="eyebrow">Borang Laporan Program</p>
+          <h1>Laporan Pelaksanaan STEM AI</h1>
+          <p>
+            Lengkapkan maklumat asas pelaksanaan bengkel. Borang ini boleh dicetak
+            atau disimpan sebagai PDF untuk dikongsikan kepada urus setia.
+          </p>
+          <a class="back-home" href="/">Kembali ke Paparan Utama</a>
+        </header>
+
+        <form id="report-form">
+          <label>
+            Nama
+            <input name="nama" autocomplete="name" required />
+          </label>
+          <label>
+            Sekolah
+            <input name="sekolah" required />
+          </label>
+          <label>
+            Kod Sekolah
+            <input name="kodSekolah" required />
+          </label>
+          <label>
+            Peringkat Pelaksanaan
+            <select name="peringkatPelaksanaan" required>
+              <option value="">Pilih peringkat pelaksanaan</option>
+              <option value="PPD">PPD</option>
+              <option value="Sekolah">Sekolah</option>
+            </select>
+          </label>
+          <label>
+            Nama PPD
+            <select name="namaPpd" required>
+              <option value="">Pilih Nama PPD</option>
+              <option value="Petaling Utama">Petaling Utama</option>
+              <option value="Petaling Perdana">Petaling Perdana</option>
+              <option value="Gombak">Gombak</option>
+              <option value="Hulu Selangor">Hulu Selangor</option>
+              <option value="Kuala Selangor">Kuala Selangor</option>
+              <option value="Hulu Langat">Hulu Langat</option>
+              <option value="Kuala Langat">Kuala Langat</option>
+              <option value="Sepang">Sepang</option>
+              <option value="Sabak Bernam">Sabak Bernam</option>
+              <option value="Klang">Klang</option>
+            </select>
+          </label>
+          <label>
+            Daerah
+            <input name="daerah" placeholder="Contoh: Petaling Utama, Klang, Hulu Langat" required />
+          </label>
+          <label>
+            Tajuk Bengkel
+            <input name="tajukBengkel" required />
+          </label>
+          <label>
+            Bilangan Peserta
+            <input name="bilanganPeserta" type="number" min="0" required />
+          </label>
+          <label>
+            Sasaran Peserta
+            <input name="sasaranPeserta" placeholder="Contoh: Guru Sains, Guru Matematik, Murid Tahap 2" required />
+          </label>
+          <label>
+            Tarikh Pelaksanaan
+            <input name="tarikhPelaksanaan" type="date" required />
+          </label>
+          <label>
+            Masa Pelaksanaan
+            <input name="masaPelaksanaan" type="time" required />
+          </label>
+          <label class="full">
+            Kekuatan Program
+            <textarea name="kekuatanProgram" placeholder="Nyatakan aspek yang berjalan baik, impak kepada peserta atau amalan terbaik yang boleh dikekalkan" required></textarea>
+          </label>
+          <label class="full">
+            Kelemahan Program
+            <textarea name="kelemahanProgram" placeholder="Nyatakan cabaran, kekangan atau perkara yang perlu diberi perhatian" required></textarea>
+          </label>
+          <label class="full">
+            Cadangan Penambahbaikan
+            <textarea name="cadanganPenambahbaikan" placeholder="Cadangkan tindakan susulan atau penambahbaikan untuk pelaksanaan akan datang" required></textarea>
+          </label>
+          <label class="full">
+            Catatan Ringkas
+            <textarea name="catatan" placeholder="Catatan tambahan jika perlu"></textarea>
+          </label>
+
+          <section class="photo-section full" aria-labelledby="photo-title">
+            <div>
+              <p class="eyebrow" id="photo-title">Gambar Program</p>
+              <p class="note">Muat naik sehingga 4 gambar sebagai eviden pelaksanaan program.</p>
+            </div>
+            <div class="photo-grid">
+              <label class="photo-slot">
+                Gambar 1
+                <input name="gambar1" type="file" accept="image/*" data-preview="preview-1" />
+                <span class="photo-preview" id="preview-1">Pratonton Gambar 1</span>
+              </label>
+              <label class="photo-slot">
+                Gambar 2
+                <input name="gambar2" type="file" accept="image/*" data-preview="preview-2" />
+                <span class="photo-preview" id="preview-2">Pratonton Gambar 2</span>
+              </label>
+              <label class="photo-slot">
+                Gambar 3
+                <input name="gambar3" type="file" accept="image/*" data-preview="preview-3" />
+                <span class="photo-preview" id="preview-3">Pratonton Gambar 3</span>
+              </label>
+              <label class="photo-slot">
+                Gambar 4
+                <input name="gambar4" type="file" accept="image/*" data-preview="preview-4" />
+                <span class="photo-preview" id="preview-4">Pratonton Gambar 4</span>
+              </label>
+            </div>
+          </section>
+
+          <p class="note full">
+            Nota: data laporan ini disediakan untuk dihantar ke Google Sheet supaya boleh digunakan bagi dashboard kemajuan daerah.
+          </p>
+
+          <div class="actions">
+            <button class="primary" type="submit" id="submit-report">Hantar ke Google Sheet</button>
+            <button type="button" id="copy-summary">Salin Ringkasan</button>
+            <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
+          </div>
+
+          <div class="sheet-status" id="sheet-status" role="status" aria-live="polite"></div>
+          <output class="summary" id="summary"></output>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      const form = document.querySelector("#report-form");
+      const summary = document.querySelector("#summary");
+      const copyButton = document.querySelector("#copy-summary");
+      const submitButton = document.querySelector("#submit-report");
+      const sheetStatus = document.querySelector("#sheet-status");
+      const imageInputs = document.querySelectorAll('input[type="file"][data-preview]');
+      const GOOGLE_SHEET_WEB_APP_URL = "";
+
+      function setStatus(message, type = "warning") {
+        sheetStatus.textContent = message;
+        sheetStatus.className = `sheet-status ${type}`;
+        sheetStatus.style.display = "block";
+      }
+
+      function getReportPayload() {
+        const data = new FormData(form);
+        const payload = {
+          dihantarPada: new Date().toISOString(),
+          nama: data.get("nama") || "",
+          sekolah: data.get("sekolah") || "",
+          kodSekolah: data.get("kodSekolah") || "",
+          peringkatPelaksanaan: data.get("peringkatPelaksanaan") || "",
+          namaPpd: data.get("namaPpd") || "",
+          daerah: data.get("daerah") || "",
+          tajukBengkel: data.get("tajukBengkel") || "",
+          bilanganPeserta: data.get("bilanganPeserta") || "",
+          sasaranPeserta: data.get("sasaranPeserta") || "",
+          tarikhPelaksanaan: data.get("tarikhPelaksanaan") || "",
+          masaPelaksanaan: data.get("masaPelaksanaan") || "",
+          kekuatanProgram: data.get("kekuatanProgram") || "",
+          kelemahanProgram: data.get("kelemahanProgram") || "",
+          cadanganPenambahbaikan: data.get("cadanganPenambahbaikan") || "",
+          catatan: data.get("catatan") || "",
+          gambarProgram: [1, 2, 3, 4]
+            .map((index) => data.get(`gambar${index}`)?.name)
+            .filter(Boolean)
+            .join(", "),
+        };
+
+        return payload;
+      }
+
+      function buildSummary() {
+        const payload = getReportPayload();
+        return [
+          "LAPORAN PELAKSANAAN STEM AI",
+          "",
+          `Nama: ${payload.nama || "-"}`,
+          `Sekolah: ${payload.sekolah || "-"}`,
+          `Kod Sekolah: ${payload.kodSekolah || "-"}`,
+          `Peringkat Pelaksanaan: ${payload.peringkatPelaksanaan || "-"}`,
+          `Nama PPD: ${payload.namaPpd || "-"}`,
+          `Daerah: ${payload.daerah || "-"}`,
+          `Tajuk Bengkel: ${payload.tajukBengkel || "-"}`,
+          `Bilangan Peserta: ${payload.bilanganPeserta || "-"}`,
+          `Sasaran Peserta: ${payload.sasaranPeserta || "-"}`,
+          `Tarikh Pelaksanaan: ${payload.tarikhPelaksanaan || "-"}`,
+          `Masa Pelaksanaan: ${payload.masaPelaksanaan || "-"}`,
+          `Kekuatan Program: ${payload.kekuatanProgram || "-"}`,
+          `Kelemahan Program: ${payload.kelemahanProgram || "-"}`,
+          `Cadangan Penambahbaikan: ${payload.cadanganPenambahbaikan || "-"}`,
+          `Catatan Ringkas: ${payload.catatan || "-"}`,
+          `Gambar Program: ${payload.gambarProgram || "-"}`,
+        ].join("\\n");
+      }
+
+      async function sendToGoogleSheet(payload) {
+        if (!GOOGLE_SHEET_WEB_APP_URL) {
+          setStatus("Ringkasan laporan telah dijana. Masukkan URL Google Apps Script Web App untuk aktifkan penghantaran terus ke Google Sheet.", "warning");
+          return;
+        }
+
+        await fetch(GOOGLE_SHEET_WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+
+        setStatus("Laporan telah dihantar ke Google Sheet untuk dashboard kemajuan daerah.", "success");
+      }
+
+      imageInputs.forEach((input) => {
+        input.addEventListener("change", () => {
+          const preview = document.getElementById(input.dataset.preview);
+          const file = input.files && input.files[0];
+
+          if (!file) {
+            preview.textContent = preview.id.replace("preview-", "Pratonton Gambar ");
+            return;
+          }
+
+          const reader = new FileReader();
+          reader.addEventListener("load", () => {
+            preview.innerHTML = `<img src="${reader.result}" alt="Pratonton ${file.name}" />`;
+          });
+          reader.readAsDataURL(file);
+        });
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const payload = getReportPayload();
+        summary.textContent = buildSummary();
+        summary.style.display = "block";
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Sedang Menghantar...";
+
+        try {
+          await sendToGoogleSheet(payload);
+        } catch (error) {
+          setStatus("Laporan belum berjaya dihantar ke Google Sheet. Semak semula sambungan internet atau URL Google Apps Script.", "error");
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = "Hantar ke Google Sheet";
+        }
+      });
+
+      copyButton.addEventListener("click", async () => {
+        const text = summary.textContent || buildSummary();
+        summary.textContent = text;
+        summary.style.display = "block";
+        await navigator.clipboard.writeText(text);
+        copyButton.textContent = "Ringkasan Disalin";
+        setTimeout(() => {
+          copyButton.textContent = "Salin Ringkasan";
+        }, 1600);
+      });
+    </script>
+  </body>
+</html>
