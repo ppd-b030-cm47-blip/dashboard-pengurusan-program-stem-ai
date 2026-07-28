@@ -134,6 +134,10 @@
         grid-column: 1 / -1;
       }
 
+      .is-hidden {
+        display: none;
+      }
+
       .photo-section {
         display: grid;
         gap: 12px;
@@ -319,7 +323,7 @@
             Lengkapkan maklumat asas pelaksanaan bengkel. Borang ini boleh dicetak
             atau disimpan sebagai PDF untuk dikongsikan kepada urus setia.
           </p>
-          <a class="back-home" href="/">Kembali ke Paparan Utama</a>
+          <a class="back-home" href="./">Kembali ke Paparan Utama</a>
         </header>
 
         <form id="report-form">
@@ -328,10 +332,18 @@
             <input name="nama" autocomplete="name" required />
           </label>
           <label>
+            Dilapor oleh
+            <select name="dilaporOleh" id="reporter-type" required>
+              <option value="">Pilih pelapor</option>
+              <option value="Guru">Guru</option>
+              <option value="Pegawai">Pegawai</option>
+            </select>
+          </label>
+          <label data-reporter-field="Guru" class="is-hidden">
             Sekolah
             <input name="sekolah" required />
           </label>
-          <label>
+          <label data-reporter-field="Guru" class="is-hidden">
             Kod Sekolah
             <input name="kodSekolah" required />
           </label>
@@ -343,7 +355,7 @@
               <option value="Sekolah">Sekolah</option>
             </select>
           </label>
-          <label>
+          <label data-reporter-field="Pegawai" class="is-hidden">
             Nama PPD
             <select name="namaPpd" required>
               <option value="">Pilih Nama PPD</option>
@@ -359,9 +371,21 @@
               <option value="Klang">Klang</option>
             </select>
           </label>
-          <label>
+          <label data-reporter-field="Guru" class="is-hidden">
             Daerah
-            <input name="daerah" placeholder="Contoh: Petaling Utama, Klang, Hulu Langat" required />
+            <select name="daerah" required>
+              <option value="">Pilih Daerah</option>
+              <option value="Petaling Utama">Petaling Utama</option>
+              <option value="Petaling Perdana">Petaling Perdana</option>
+              <option value="Gombak">Gombak</option>
+              <option value="Hulu Selangor">Hulu Selangor</option>
+              <option value="Kuala Selangor">Kuala Selangor</option>
+              <option value="Hulu Langat">Hulu Langat</option>
+              <option value="Kuala Langat">Kuala Langat</option>
+              <option value="Sepang">Sepang</option>
+              <option value="Sabak Bernam">Sabak Bernam</option>
+              <option value="Klang">Klang</option>
+            </select>
           </label>
           <label>
             Tajuk Bengkel
@@ -430,11 +454,11 @@
           </section>
 
           <p class="note full">
-            Nota: data laporan ini disediakan untuk dihantar ke Google Sheet supaya boleh digunakan bagi dashboard kemajuan daerah.
+            Nota: data laporan ini akan disimpan untuk kegunaan dashboard kemajuan daerah.
           </p>
 
           <div class="actions">
-            <button class="primary" type="submit" id="submit-report">Hantar ke Google Sheet</button>
+            <button class="primary" type="submit" id="submit-report">Simpan</button>
             <button type="button" id="copy-summary">Salin Ringkasan</button>
             <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
           </div>
@@ -452,7 +476,9 @@
       const submitButton = document.querySelector("#submit-report");
       const sheetStatus = document.querySelector("#sheet-status");
       const imageInputs = document.querySelectorAll('input[type="file"][data-preview]');
-      const GOOGLE_SHEET_WEB_APP_URL = "";
+      const reporterType = document.querySelector("#reporter-type");
+      const reporterFields = document.querySelectorAll("[data-reporter-field]");
+      const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxi0BZorS3aqSxob09WiXk1yD21NbWwu3yXviHtEe7YkkEzNpVTkFYINHvhrrFfunQ-/exec";
 
       function setStatus(message, type = "warning") {
         sheetStatus.textContent = message;
@@ -465,6 +491,7 @@
         const payload = {
           dihantarPada: new Date().toISOString(),
           nama: data.get("nama") || "",
+          dilaporOleh: data.get("dilaporOleh") || "",
           sekolah: data.get("sekolah") || "",
           kodSekolah: data.get("kodSekolah") || "",
           peringkatPelaksanaan: data.get("peringkatPelaksanaan") || "",
@@ -494,6 +521,7 @@
           "LAPORAN PELAKSANAAN STEM AI",
           "",
           `Nama: ${payload.nama || "-"}`,
+          `Dilapor oleh: ${payload.dilaporOleh || "-"}`,
           `Sekolah: ${payload.sekolah || "-"}`,
           `Kod Sekolah: ${payload.kodSekolah || "-"}`,
           `Peringkat Pelaksanaan: ${payload.peringkatPelaksanaan || "-"}`,
@@ -509,12 +537,30 @@
           `Cadangan Penambahbaikan: ${payload.cadanganPenambahbaikan || "-"}`,
           `Catatan Ringkas: ${payload.catatan || "-"}`,
           `Gambar Program: ${payload.gambarProgram || "-"}`,
-        ].join("\\n");
+        ].join("\n");
+      }
+
+      function updateReporterFields() {
+        const selectedReporter = reporterType.value;
+
+        reporterFields.forEach((field) => {
+          const shouldShow = field.dataset.reporterField === selectedReporter;
+          field.classList.toggle("is-hidden", !shouldShow);
+
+          field.querySelectorAll("input, select, textarea").forEach((control) => {
+            control.disabled = !shouldShow;
+            control.required = shouldShow;
+
+            if (!shouldShow) {
+              control.value = "";
+            }
+          });
+        });
       }
 
       async function sendToGoogleSheet(payload) {
         if (!GOOGLE_SHEET_WEB_APP_URL) {
-          setStatus("Ringkasan laporan telah dijana. Masukkan URL Google Apps Script Web App untuk aktifkan penghantaran terus ke Google Sheet.", "warning");
+          setStatus("Laporan belum dapat disimpan kerana sambungan Google Sheet belum diaktifkan.", "error");
           return;
         }
 
@@ -527,7 +573,7 @@
           body: JSON.stringify(payload),
         });
 
-        setStatus("Laporan telah dihantar ke Google Sheet untuk dashboard kemajuan daerah.", "success");
+        setStatus("Laporan berjaya disimpan.", "success");
       }
 
       imageInputs.forEach((input) => {
@@ -548,6 +594,9 @@
         });
       });
 
+      reporterType.addEventListener("change", updateReporterFields);
+      updateReporterFields();
+
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const payload = getReportPayload();
@@ -560,10 +609,10 @@
         try {
           await sendToGoogleSheet(payload);
         } catch (error) {
-          setStatus("Laporan belum berjaya dihantar ke Google Sheet. Semak semula sambungan internet atau URL Google Apps Script.", "error");
+          setStatus("Laporan belum berjaya disimpan. Sila semak sambungan internet dan cuba lagi.", "error");
         } finally {
           submitButton.disabled = false;
-          submitButton.textContent = "Hantar ke Google Sheet";
+          submitButton.textContent = "Simpan";
         }
       });
 
